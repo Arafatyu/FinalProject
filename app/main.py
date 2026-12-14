@@ -309,6 +309,19 @@ def list_calculations(
     calculations = db.query(Calculation).filter(Calculation.user_id == current_user.id).all()
     return calculations
 
+# Report / History: usage statistics for the current user
+@app.get("/calculations/stats", response_model=StatsResponse, tags=["calculations"])
+def get_calculation_stats(
+    current_user = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Return usage statistics for the authenticated user's calculations.
+    """
+    calculations = db.query(Calculation).filter(
+        Calculation.user_id == current_user.id
+    ).all()
+    return compute_stats(calculations)
 
 # Read / Retrieve a Specific Calculation by ID
 @app.get("/calculations/{calc_id}", response_model=CalculationResponse, tags=["calculations"])
