@@ -2,7 +2,7 @@
 
 Develop an Advanced Feature and Finalize the Application
 
-**Docker Hub:** https://hub.docker.com/r/ayusifu/FinalProject
+**Docker Hub:** https://hub.docker.com/r/ayusifu/finalproject
 
 ## New Feature: Usage Statistics (Report/History)
 
