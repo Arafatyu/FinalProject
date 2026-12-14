@@ -59,7 +59,33 @@
                 </button>
             </form>
         </div>
-
+               <!-- Usage Statistics -->
+        <div id="statsCard" class="bg-white shadow rounded-lg mb-6 p-4">
+            <h2 class="text-lg font-semibold mb-4">Usage Statistics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-gray-50 rounded p-3">
+                    <p class="text-sm text-gray-500">Total</p>
+                    <p id="statsTotal" class="text-2xl font-bold text-indigo-700">0</p>
+                </div>
+                <div class="bg-gray-50 rounded p-3">
+                    <p class="text-sm text-gray-500">Avg. operands</p>
+                    <p id="statsAvgOperands" class="text-2xl font-bold text-indigo-700">0</p>
+                </div>
+                <div class="bg-gray-50 rounded p-3">
+                    <p class="text-sm text-gray-500">Avg. result</p>
+                    <p id="statsAvgResult" class="text-2xl font-bold text-indigo-700">—</p>
+                </div>
+                <div class="bg-gray-50 rounded p-3">
+                    <p class="text-sm text-gray-500">Most used</p>
+                    <p id="statsMostUsed" class="text-2xl font-bold text-indigo-700 capitalize">—</p>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600 mt-3">
+                Min result: <span id="statsMin">—</span> ·
+                Max result: <span id="statsMax">—</span> ·
+                By type: <span id="statsByType">—</span>
+            </p>
+        </div> 
         <!-- Calculations History -->
         <div class="bg-white shadow rounded-lg p-4">
             <h2 class="text-lg font-semibold mb-4">Calculation History</h2>
@@ -135,7 +161,32 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         return { inputs };
     }
+        function fmt(value) {
+        return value === null || value === undefined ? '—' : value;
+    }
 
+    async function loadStats() {
+        try {
+            const response = await fetch('/calculations/stats', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) {
+                if (response.status === 401) return handleUnauthorized();
+                throw new Error('Failed to load statistics');
+            }
+            const s = await response.json();
+            document.getElementById('statsTotal').textContent = s.total_calculations;
+            document.getElementById('statsAvgOperands').textContent = s.average_operands;
+            document.getElementById('statsAvgResult').textContent = fmt(s.average_result);
+            document.getElementById('statsMostUsed').textContent = fmt(s.most_used_type);
+            document.getElementById('statsMin').textContent = fmt(s.min_result);
+            document.getElementById('statsMax').textContent = fmt(s.max_result);
+            const parts = Object.entries(s.calculations_by_type).map(([k, v]) => `${k}: ${v}`);
+            document.getElementById('statsByType').textContent = parts.length ? parts.join(', ') : '—';
+        } catch (error) {
+            showError('Error loading statistics');
+        }
+    }
     async function loadCalculations() {
         try {
             const response = await fetch('/calculations', {
